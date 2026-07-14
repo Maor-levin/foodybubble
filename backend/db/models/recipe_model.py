@@ -1,6 +1,6 @@
 from datetime import datetime
-from typing import TYPE_CHECKING, List, Literal, Optional, Union
-from pydantic import BaseModel, field_validator
+from typing import TYPE_CHECKING, Any, Dict, List, Literal, Optional, Union
+from pydantic import field_validator
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import (
     Column,
@@ -68,6 +68,7 @@ class RecipeBase(SQLModel):
     description: str = Field(default="", max_length=1000, sa_column=Column(String(1000)))
     thumbnail_image_url: Optional[str] = Field(default=None, max_length=2048)
     recipe: List[RecipeBlock] = Field(default_factory=list, sa_column=Column(JSONB))
+    quantity_map: Optional[Dict[str, Any]] = Field(default=None, sa_column=Column(JSONB, nullable=True))
     
     @field_validator('thumbnail_image_url')
     @classmethod
@@ -77,8 +78,11 @@ class RecipeBase(SQLModel):
         return v
 
 
-class RecipeCreate(RecipeBase):
-    pass
+class RecipeCreate(SQLModel):
+    title: str = Field(min_length=3, max_length=200)
+    description: str = Field(default="", max_length=1000)
+    thumbnail_image_url: Optional[str] = None
+    recipe: List[RecipeBlock] = Field(default_factory=list)
 
 
 class RecipeUpdate(SQLModel):
@@ -97,6 +101,8 @@ class RecipeOut(RecipeBase):
     created_at: datetime
     updated_at: datetime
     author: Optional[RecipeAuthor] = None
+    likes_count: int = 0
+    liked_by_me: bool = False
     
     class Config:
         from_attributes = True
@@ -128,6 +134,15 @@ class Recipe(RecipeBase, table=True):
         default=None,
         max_length=2048,
         sa_column=Column(String(2048), nullable=True),
+    )
+    quantity_map: Optional[Dict[str, Any]] = Field(
+        default=None,
+        sa_column=Column(JSONB, nullable=True),
+    )
+    content_hash: Optional[str] = Field(
+        default=None,
+        max_length=64,
+        sa_column=Column(String(64), nullable=True),
     )
 
     # Timestamps

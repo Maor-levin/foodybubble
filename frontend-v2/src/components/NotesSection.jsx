@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { noteAPI } from '../utils/api'
 
-function NotesSection({ recipeId, onAuthRequired, isFavorited }) {
+function NotesSection({ recipeId, onAuthRequired, isFavorited, compact = false }) {
     const { isAuthenticated } = useAuth()
     const [note, setNote] = useState(null)
     const [content, setContent] = useState('')
@@ -110,6 +110,8 @@ function NotesSection({ recipeId, onAuthRequired, isFavorited }) {
         return null // Don't show anything while loading
     }
 
+    const showTitle = !compact
+
     return (
         <div className="h-full">
             <div
@@ -129,31 +131,42 @@ function NotesSection({ recipeId, onAuthRequired, isFavorited }) {
                     boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 -2px 4px -1px rgba(0, 0, 0, 0.1), -2px 0 4px -1px rgba(0, 0, 0, 0.1)'
                 }}
             >
-                {/* Red vertical margin line */}
                 <div
                     className="absolute top-0 bottom-0 w-0.5 bg-red-400"
                     style={{ left: '48px' }}
                 />
 
-                {/* Content area */}
                 <div className="relative pl-16 pr-6 pb-6 flex-1 flex flex-col" style={{ paddingTop: '16px' }}>
-                    <div className="flex justify-between items-start" style={{ height: '32px', marginBottom: '0', paddingTop: '4px' }}>
-                        <h3 className="text-lg font-bold text-gray-800" style={{ fontFamily: 'Georgia, serif', lineHeight: '32px', margin: 0, padding: 0 }}>
-                            My Notes
-                        </h3>
-                    </div>
+                    {showTitle && (
+                        <div className="flex justify-between items-start" style={{ height: '32px', marginBottom: '0', paddingTop: '4px' }}>
+                            <h3 className="text-lg font-bold text-gray-800" style={{ fontFamily: 'Georgia, serif', lineHeight: '32px', margin: 0, padding: 0 }}>
+                                My Notes
+                            </h3>
+                        </div>
+                    )}
 
                     <div className="flex-1 flex flex-col">
                         {!isAuthenticated ? (
                             <div className="text-center py-6 flex-1 flex items-center justify-center">
-                                <p className="text-gray-600 text-sm" style={{ fontFamily: 'Georgia, serif' }}>
-                                    Please register to use notes
-                                </p>
+                                <div>
+                                    <p className="text-gray-600 text-sm mb-3" style={{ fontFamily: 'Georgia, serif' }}>
+                                        Sign in to save private notes on recipes.
+                                    </p>
+                                    {onAuthRequired && (
+                                        <button
+                                            type="button"
+                                            onClick={onAuthRequired}
+                                            className="text-sm font-medium text-orange-600 hover:text-orange-700"
+                                        >
+                                            Log in
+                                        </button>
+                                    )}
+                                </div>
                             </div>
                         ) : !isFavorited ? (
                             <div className="text-center py-6 flex-1 flex items-center justify-center">
-                                <p className="text-gray-600 mb-2 text-sm" style={{ fontFamily: 'Georgia, serif' }}>
-                                    ⭐ Favorite to add notes
+                                <p className="text-gray-600 text-sm" style={{ fontFamily: 'Georgia, serif' }}>
+                                    Favorite this recipe (★) to unlock personal notes.
                                 </p>
                             </div>
                         ) : (
@@ -163,7 +176,7 @@ function NotesSection({ recipeId, onAuthRequired, isFavorited }) {
                                     onChange={(e) => setContent(e.target.value)}
                                     maxLength={maxLength}
                                     placeholder="Add your personal notes here..."
-                                    className="w-full px-3 py-0 border-0 bg-transparent focus:outline-none resize-none text-base flex-1"
+                                    className="w-full px-3 py-0 border-0 bg-transparent focus:outline-none resize-none text-base flex-1 min-h-[200px]"
                                     style={{
                                         fontFamily: 'Georgia, serif',
                                         lineHeight: '32px',
@@ -177,7 +190,7 @@ function NotesSection({ recipeId, onAuthRequired, isFavorited }) {
                                         {content.length}/{maxLength}
                                     </span>
                                     <span className="text-xs text-gray-500" style={{ fontFamily: 'Georgia, serif' }}>
-                                        {saving ? '💾 Saving...' : content.trim() === originalContent.trim() ? '✓ Saved' : '✎ Editing...'}
+                                        {saving ? 'Saving...' : content.trim() === originalContent.trim() ? 'Saved' : 'Editing...'}
                                     </span>
                                 </div>
                                 {error && (

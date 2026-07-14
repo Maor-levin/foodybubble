@@ -1,19 +1,16 @@
 function Header() {
     return (
-        <div className="bg-gray-50 py-4 border-b border-gray-200">
+        <div className="bg-gray-50 py-2 sm:py-4 border-b border-gray-200">
             <div className="container mx-auto px-4 text-center">
-                {/* Logo */}
-                <div className="flex justify-center mb-2">
-                    <img 
-                        src="/foody_bubble_logo.png" 
-                        alt="Foody Bubble Logo" 
-                        className="w-64 h-auto object-contain"
+                <div className="flex justify-center mb-1 sm:mb-2">
+                    <img
+                        src="/foody_bubble_logo.png"
+                        alt="Foody Bubble Logo"
+                        className="w-28 sm:w-40 md:w-56 h-auto object-contain"
                     />
                 </div>
-
-                {/* Quote/tagline */}
-                <p className="text-gray-600 text-lg italic">
-                    "Good food, good mood"
+                <p className="text-gray-600 text-sm sm:text-lg italic">
+                    &ldquo;Good food, good mood&rdquo;
                 </p>
             </div>
         </div>

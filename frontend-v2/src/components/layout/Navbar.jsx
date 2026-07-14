@@ -7,10 +7,10 @@ function Navbar() {
     const { user, logout } = useAuth()
     const [showAuthModal, setShowAuthModal] = useState(false)
     const [showUserMenu, setShowUserMenu] = useState(false)
+    const [mobileOpen, setMobileOpen] = useState(false)
     const navigate = useNavigate()
 
     useEffect(() => {
-        // Close menu when clicking outside
         const handleClickOutside = (e) => {
             if (showUserMenu && !e.target.closest('.user-menu-container')) {
                 setShowUserMenu(false)
@@ -20,78 +20,72 @@ function Navbar() {
         return () => document.removeEventListener('click', handleClickOutside)
     }, [showUserMenu])
 
+    useEffect(() => {
+        if (mobileOpen) {
+            document.body.style.overflow = 'hidden'
+        } else {
+            document.body.style.overflow = ''
+        }
+        return () => {
+            document.body.style.overflow = ''
+        }
+    }, [mobileOpen])
+
     const handleLogout = () => {
         logout()
         setShowUserMenu(false)
-        // No reload needed - AuthContext updates all components automatically! ✅
+        setMobileOpen(false)
     }
 
     const handleCreateRecipeClick = (e) => {
         e.preventDefault()
+        setMobileOpen(false)
         if (!user) {
-            // Not logged in, show auth modal
             setShowAuthModal(true)
         } else {
-            // Logged in, navigate to create page
             navigate('/create')
         }
     }
+
+    const navLinkClass = 'text-gray-600 hover:text-orange-500 transition block py-2 md:py-0'
 
     return (
         <>
             <nav className="bg-gray-50 border-b border-gray-200 sticky top-0 z-50">
                 <div className="container mx-auto px-4">
                     <div className="flex justify-between items-center h-16">
-                        {/* Logo Section */}
-                        <Link to="/" className="flex items-center space-x-2">
+                        <Link to="/" className="flex items-center space-x-2 min-w-0" onClick={() => setMobileOpen(false)}>
                             <img
                                 src="/foody_bubble_logo.png"
                                 alt="Foody Bubble Logo"
-                                className="h-12 w-auto object-contain"
+                                className="h-10 sm:h-12 w-auto object-contain shrink-0"
                             />
-                            <span className="text-xl font-bold text-gray-800">Foody Bubble</span>
+                            <span className="text-lg sm:text-xl font-bold text-gray-800 truncate">Foody Bubble</span>
                         </Link>
 
-                        {/* Navigation Links */}
-                        <div className="flex items-center space-x-6">
-                            <Link
-                                to="/"
-                                className="text-gray-600 hover:text-orange-500 transition"
-                            >
-                                Home
-                            </Link>
-                            <a
-                                href="/create"
-                                onClick={handleCreateRecipeClick}
-                                className="text-gray-600 hover:text-orange-500 transition cursor-pointer"
-                            >
+                        {/* Desktop nav */}
+                        <div className="hidden md:flex items-center space-x-6">
+                            <Link to="/" className={navLinkClass}>Home</Link>
+                            <a href="/create" onClick={handleCreateRecipeClick} className={`${navLinkClass} cursor-pointer`}>
                                 Create Recipe
                             </a>
                             {user && (
-                                <Link
-                                    to="/favorites"
-                                    className="text-gray-600 hover:text-orange-500 transition flex items-center space-x-1"
-                                >
+                                <Link to="/favorites" className={`${navLinkClass} flex items-center space-x-1`}>
                                     <span>★</span>
                                     <span>Favorites</span>
                                 </Link>
                             )}
-                            <Link
-                                to="/contact"
-                                className="text-gray-600 hover:text-orange-500 transition"
-                            >
-                                Contact
-                            </Link>
+                            <Link to="/contact" className={navLinkClass}>Contact</Link>
 
                             {user ? (
                                 <div className="relative user-menu-container">
                                     <button
                                         onClick={() => setShowUserMenu(!showUserMenu)}
-                                        className="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition flex items-center space-x-2"
+                                        className="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition flex items-center space-x-2 max-w-[10rem]"
                                     >
-                                        <span>{user.username}</span>
+                                        <span className="truncate">{user.username}</span>
                                         <svg
-                                            className={`w-4 h-4 transition-transform ${showUserMenu ? 'rotate-180' : ''}`}
+                                            className={`w-4 h-4 shrink-0 transition-transform ${showUserMenu ? 'rotate-180' : ''}`}
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -100,7 +94,6 @@ function Navbar() {
                                         </svg>
                                     </button>
 
-                                    {/* Dropdown Menu */}
                                     {showUserMenu && (
                                         <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50 border border-gray-200">
                                             <button
@@ -140,8 +133,67 @@ function Navbar() {
                                 </button>
                             )}
                         </div>
+
+                        {/* Mobile hamburger */}
+                        <button
+                            type="button"
+                            className="md:hidden p-2 rounded-lg text-gray-700 hover:bg-gray-200"
+                            onClick={() => setMobileOpen(!mobileOpen)}
+                            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                            aria-expanded={mobileOpen}
+                        >
+                            {mobileOpen ? (
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            ) : (
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
+                            )}
+                        </button>
                     </div>
                 </div>
+
+                {mobileOpen && (
+                    <div className="md:hidden border-t border-gray-200 bg-white px-4 py-3 space-y-1 shadow-lg">
+                        <Link to="/" className={navLinkClass} onClick={() => setMobileOpen(false)}>Home</Link>
+                        <a href="/create" onClick={handleCreateRecipeClick} className={`${navLinkClass} cursor-pointer`}>
+                            Create Recipe
+                        </a>
+                        {user && (
+                            <Link to="/favorites" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                                ★ Favorites
+                            </Link>
+                        )}
+                        <Link to="/contact" className={navLinkClass} onClick={() => setMobileOpen(false)}>Contact</Link>
+                        {user ? (
+                            <>
+                                <Link to="/profile" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                                    My Profile
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    className="w-full text-left text-gray-600 hover:text-orange-500 py-2"
+                                >
+                                    Logout ({user.username})
+                                </button>
+                            </>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setMobileOpen(false)
+                                    setShowAuthModal(true)
+                                }}
+                                className="w-full mt-2 bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition"
+                            >
+                                Login
+                            </button>
+                        )}
+                    </div>
+                )}
             </nav>
 
             <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
@@ -150,4 +202,3 @@ function Navbar() {
 }
 
 export default Navbar
-

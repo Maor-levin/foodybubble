@@ -31,7 +31,7 @@ function ImageModal({ isOpen, imageUrl, imageAlt, onClose }) {
       tabIndex={0}
     >
       {/* Modal Content */}
-      <div className="relative max-w-[50vw] max-h-[90vh] p-4">
+      <div className="relative max-w-[95vw] sm:max-w-[80vw] md:max-w-[50vw] max-h-[90vh] p-4">
         {/* Close Button */}
         <button
           onClick={onClose}

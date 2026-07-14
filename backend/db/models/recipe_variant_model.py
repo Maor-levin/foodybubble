@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List
+from typing import Any, Dict, List, Optional
 
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy import Column, DateTime, ForeignKey, String, UniqueConstraint, func
@@ -32,6 +32,10 @@ class RecipeVariantBase(SQLModel):
     changes_made: List[str] = Field(
         default_factory=list,
         sa_column=Column(JSONB, nullable=False),
+    )
+    quantity_map: Optional[Dict[str, Any]] = Field(
+        default=None,
+        sa_column=Column(JSONB, nullable=True),
     )
 
 
@@ -73,4 +77,3 @@ class RecipeVariant(RecipeVariantBase, table=True):
     )
 
     original_recipe: Recipe = Relationship(back_populates="variants")
-

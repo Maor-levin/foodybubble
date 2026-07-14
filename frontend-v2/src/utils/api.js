@@ -19,25 +19,20 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Check if it's a 401 error and not a login/register/delete endpoint
     if (error.response?.status === 401) {
       const url = error.config?.url || "";
-      // Don't logout on login/register/delete account/delete recipe password failures
       if (
         !url.includes("/auth/login") &&
         !url.includes("/auth/register") &&
         !url.includes("/users/me") &&
         !(url.includes("/recipes/") && error.config?.method === "delete")
       ) {
-        // Token expired or invalid - clear auth and redirect
         localStorage.removeItem("token");
         localStorage.removeItem("username");
-        // Store logout message to show on redirect
         sessionStorage.setItem(
           "logoutMessage",
           "Your session has expired. Please log in again."
         );
-        // Redirect to home page
         window.location.href = "/";
       }
     }
@@ -63,7 +58,8 @@ export const userAPI = {
 
 // Recipe API
 export const recipeAPI = {
-  search: (query = "") => api.get("/recipes/", { params: { q: query } }),
+  search: (query = "", { limit = 24, offset = 0 } = {}) =>
+    api.get("/recipes/", { params: { q: query, limit, offset } }),
   getById: (id) => api.get(`/recipes/${id}`),
   getByUser: (userId) => api.get(`/recipes/by-user/${userId}`),
   create: (recipeData) => api.post("/recipes/", recipeData),
@@ -72,6 +68,20 @@ export const recipeAPI = {
     api.delete(`/recipes/${id}`, { data: { password } }),
   generateVariant: (id, adjustments) =>
     api.post(`/recipes/${id}/variants`, { adjustments }),
+};
+
+// Like API
+export const likeAPI = {
+  getRecipeLikes: (recipeId) => api.get(`/recipes/${recipeId}/likes`),
+  likeRecipe: (recipeId) => api.post(`/recipes/${recipeId}/likes`),
+  unlikeRecipe: (recipeId) => api.delete(`/recipes/${recipeId}/likes`),
+  getVariantLikes: (variantId) => api.get(`/variants/${variantId}/likes`),
+  likeVariant: (variantId) => api.post(`/variants/${variantId}/likes`),
+  unlikeVariant: (variantId) => api.delete(`/variants/${variantId}/likes`),
+  dislikeVariant: (variantId, reason) =>
+    api.post(`/variants/${variantId}/dislikes`, { reason }),
+  undislikeVariant: (variantId) =>
+    api.delete(`/variants/${variantId}/dislikes`),
 };
 
 // Comment API
