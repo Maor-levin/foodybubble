@@ -10,9 +10,9 @@ from typing import Any, Dict, List, Optional
 def get_client():
     """Get or create OpenRouter client"""
     try:
-        logger.info("Creating OpenAI client with base_url=https://openrouter.ai/api/v1")
+        logger.info(f"Creating OpenAI client with base_url={settings.OPENROUTER_BASE_URL}")
         client = OpenAI(
-            base_url="https://openrouter.ai/api/v1",
+            base_url=settings.OPENROUTER_BASE_URL,
             api_key=settings.OPENROUTER_API_KEY,
         )
         logger.info("OpenAI client created successfully")

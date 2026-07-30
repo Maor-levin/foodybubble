@@ -17,10 +17,12 @@ class Settings(BaseSettings):
     CLOUDINARY_CLOUD_NAME: str
     CLOUDINARY_API_KEY: str
     CLOUDINARY_API_SECRET: str
+    CLOUDINARY_FOLDER_PREFIX: str = "recipe-app"
     
     # OpenRouter API
     OPENROUTER_API_KEY: str
     OPENROUTER_MODEL: str
+    OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
 
     class Config:
         env_file = ".env"

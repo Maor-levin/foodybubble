@@ -2,6 +2,8 @@ services:
     # Change 'frontend-v1' to 'frontend-v2' below when switching versions
     frontend:
         build: ./frontend-v2
+        env_file:
+          - ./frontend-v2/.env
         volumes:
           - ./frontend-v2:/app
           - /app/node_modules
@@ -12,6 +14,8 @@ services:
 
     backend: 
         build: ./backend
+        env_file:
+          - ./backend/.env
         volumes: 
           - ./backend:/app
         ports:

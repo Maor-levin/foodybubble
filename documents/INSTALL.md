@@ -31,6 +31,7 @@ Edit `backend/.env` with your values:
 
 ```bash
 # Database
+# Must match POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB in postgres.env
 DATABASE_URL=postgresql://recipe_user:recipe_password@db:5432/recipe_db
 
 # JWT Authentication
@@ -45,10 +46,12 @@ CORS_ORIGINS_LIST=["http://localhost:5173"]
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
+# CLOUDINARY_FOLDER_PREFIX=recipe-app
 
 # OpenRouter AI
 OPENROUTER_API_KEY=your_openrouter_key
 OPENROUTER_MODEL=meta-llama/llama-3.3-70b-instruct
+# OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 
 # Debug Mode (optional, enables SQL logging)
 # DEBUG=True
@@ -62,14 +65,17 @@ Copy the example environment file:
 cp postgres.env.example postgres.env
 ```
 
-Edit `postgres.env`:
+Edit `postgres.env` so it matches `DATABASE_URL` in `backend/.env` (same user, password, and database name):
 
 ```bash
 # PostgreSQL
+# These must match the user/password/db in DATABASE_URL (backend/.env)
 POSTGRES_USER=recipe_user
 POSTGRES_PASSWORD=recipe_password
 POSTGRES_DB=recipe_db
 ```
+
+> **Important:** `DATABASE_URL` and `postgres.env` are two places that hold the same credentials. If you change one, update the other or the backend will fail to connect.
 
 ### Frontend Configuration
 

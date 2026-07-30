@@ -62,7 +62,7 @@ async def upload_image(
     # Let global exception handler catch any unexpected errors
     result = cloudinary.uploader.upload(
         contents,
-        folder=f"recipe-app/users/{current_user.id}",
+        folder=f"{settings.CLOUDINARY_FOLDER_PREFIX}/users/{current_user.id}",
         resource_type="image",
         quality="auto",  # Automatic quality optimization
         fetch_format="auto"  # Automatic format selection (WebP when supported)
@@ -93,7 +93,7 @@ async def delete_image(
     """
     
     # Verify the image belongs to the user (check folder path)
-    user_folder = f"recipe-app/users/{current_user.id}"
+    user_folder = f"{settings.CLOUDINARY_FOLDER_PREFIX}/users/{current_user.id}"
     if not public_id.startswith(user_folder):
         raise HTTPException(
             status_code=403,
@@ -120,7 +120,7 @@ def delete_user_folder(user_id: int) -> bool:
     
     Returns True if successful, False otherwise
     """
-    user_folder = f"recipe-app/users/{user_id}"
+    user_folder = f"{settings.CLOUDINARY_FOLDER_PREFIX}/users/{user_id}"
     try:
         # Delete all resources in the folder
         cloudinary.api.delete_resources_by_prefix(user_folder)
