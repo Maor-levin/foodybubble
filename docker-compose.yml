@@ -1,5 +1,6 @@
 services:
-    # Change 'frontend-v1' to 'frontend-v2' below when switching versions
+    # This file starts frontend-v2.
+    # frontend-v1 is the older UI. Its Dockerfile stays in that folder and this file leaves it unused.
     frontend:
         build: ./frontend-v2
         env_file:
@@ -10,33 +11,59 @@ services:
         ports:
           - "5173:5173"
         depends_on:
-          - backend
+          backend:
+            condition: service_healthy
+        healthcheck:
+          test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+          interval: 10s
+          timeout: 5s
+          retries: 12
+          start_period: 30s
 
-    backend: 
+    backend:
         build: ./backend
         env_file:
           - ./backend/.env
-        volumes: 
+        volumes:
           - ./backend:/app
         ports:
           - "8000:8000"
         command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-        depends_on: 
-          - db
-          
+        depends_on:
+          db:
+            condition: service_healthy
+        healthcheck:
+          test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json')"]
+          interval: 10s
+          timeout: 5s
+          retries: 12
+          start_period: 25s
+
     db:
         image: postgres:17.5
         restart: always
         env_file:
           - ./postgres.env
         volumes:
-          - pgdata:/var/lib/postgresql/data 
-    
+          - pgdata:/var/lib/postgresql/data
+        healthcheck:
+          test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+          interval: 5s
+          timeout: 5s
+          retries: 12
+          start_period: 10s
+
     adminer:
         image: adminer
         restart: always
         ports:
           - 8080:8080
+        healthcheck:
+          test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/') === false ? 1 : 0);"]
+          interval: 10s
+          timeout: 5s
+          retries: 12
+          start_period: 20s
 
 volumes:
   pgdata:
