@@ -64,8 +64,8 @@ React 19 • Vite • Tailwind CSS • Axios • React Router
 
 ```bash
 # Clone and setup
-git clone https://github.com/Maor-levin/recipe-app
-cd recipe-app
+git clone https://github.com/Maor-levin/foodybubble
+cd foodybubble
 
 # Configure environment
 cp backend/env.example backend/.env
@@ -79,7 +79,112 @@ docker-compose up --build
 # Access at http://localhost:5173
 ```
 
+The section below is the one to follow on WSL. It is the same stack, plus logs, stop, and rollback.
+
 **Detailed Setup:** See [Installation Guide](./documents/INSTALL.md)
+
+---
+
+## Run it on WSL
+
+Use a terminal inside the Linux distro (Ubuntu on WSL), with the repo on the Linux filesystem, for example `~/foodybubble`. Docker Desktop needs WSL integration turned on for that distro, or Docker Engine needs to be installed inside the distro. Check with `docker compose version`. If that command is missing, `docker-compose` is the older name for the same file.
+
+Copy the three example env files once. They are gitignored. The database host in `DATABASE_URL` stays `db`, which is the Postgres service name on the Compose network.
+
+```bash
+cp backend/env.example backend/.env
+cp frontend-v2/env.example frontend-v2/.env
+cp postgres.env.example postgres.env
+```
+
+Put a real `SECRET_KEY` in `backend/.env` before anyone else can reach the machine (`python3 -c 'import secrets; print(secrets.token_hex(32))'`). The placeholder OpenRouter and Cloudinary values are enough to boot. Generating a dietary variant or uploading a photo needs real keys.
+
+### Start
+
+```bash
+docker compose up --build
+```
+
+That builds the backend and frontend-v2 images (those Dockerfiles are already in the repo), then starts four containers: the React app, the FastAPI API, Postgres 17.5, and Adminer. Postgres has to pass its healthcheck before the API starts, and the API has to pass its healthcheck before the UI starts.
+
+Leave this terminal open to watch the log. For a start that returns you to the shell:
+
+```bash
+docker compose up --build -d
+```
+
+Then open:
+
+- App: http://localhost:5173
+- API docs: http://localhost:8000/docs
+- Adminer: http://localhost:8080 (server name `db`, credentials from `postgres.env`)
+
+`docker compose ps` shows `healthy` next to each service once the checks pass.
+
+### Logs
+
+```bash
+docker compose logs -f
+```
+
+One service only:
+
+```bash
+docker compose logs -f backend
+docker compose logs -f frontend
+docker compose logs -f db
+docker compose logs -f adminer
+```
+
+The API also writes `backend/logs/app.log` on the host, because the backend folder is mounted into the container. `logs/` is gitignored.
+
+### Stop
+
+Stop and keep the containers and the database volume:
+
+```bash
+docker compose stop
+```
+
+If the stack is in the foreground, Ctrl+C stops it the same way.
+
+Remove the containers and keep every recipe in the `pgdata` volume:
+
+```bash
+docker compose down
+```
+
+`docker compose down -v` deletes `pgdata` and the accounts and recipes in it. Use the rollback steps below when you want the previous code with the same data.
+
+Start again after a stop with `docker compose up -d` (add `--build` after you change code).
+
+### Roll back to the previous version
+
+Nothing is pushed to a registry, and this repo has no git tags. The version that is running is the git commit you last built.
+
+Write the current commit down before you move:
+
+```bash
+git rev-parse HEAD
+```
+
+Check out the commit you want to return to. `HEAD~1` is the parent of the commit you have checked out now.
+
+```bash
+git checkout HEAD~1
+docker compose up --build -d
+```
+
+`pgdata` stays in place, so users and recipes stay. The API still creates any missing tables when it starts. Columns the app already added (`quantity_map`, `content_hash`) stay in place. Those startup statements only add a column when it is missing.
+
+To run the latest code on main again:
+
+```bash
+git checkout main
+docker compose up --build -d
+```
+
+`docker compose ps` should show all four services healthy after either command.
 
 ---
 
